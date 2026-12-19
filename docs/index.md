@@ -108,18 +108,18 @@ ValidationError: val_1 must be of type <class 'list'>, got <class 'tuple'> inste
 ```python
 
 >>> from typing import Annotated
->>> from func_validator import validate_params, DependsOn, MustBePositive, MustBeTruthy
+>>> from func_validator import validate_params, DependsOn, MustBePositive, must_be_truthy
 >>> @validate_params
 ... def foundation(depth: Annotated[float, MustBePositive()],
 ...                width: Annotated[float, MustBePositive()],
-...                length: Annotated[float, DependsOn(shape="rectangle", kw_args_validators={"shape": MustBeTruthy()})]=None,
+...                length: Annotated[float, DependsOn(cdtn_args={"shape": (must_be_truthy, None, "rectangle")})]=None,
 ...                shape: str = "square", ):
 ...     return (depth, width, length, shape)
->>> foundation(10, 20, length=30, shape="rectangle")  # ✅ Correct
+>>> foundation(10, 20, length=30, shape="rectangle")  # Correct
 (10, 20, 30, 'rectangle')
->>> foundation(10, 20, shape="square")  # ✅ Correct
+>>> foundation(10, 20, shape="square")  # Correct
 (10, 20, None, 'square')
->>> foundation(10, 20, shape="rectangle")  # ❌ Wrong - length must be provided when shape is rectangle
+>>> foundation(10, 20, shape="rectangle")  # Wrong - length must be provided when shape is rectangle
 Traceback (most recent call last):
 ...
 ValidationError:
@@ -151,20 +151,20 @@ ValidationError:
 ...          b: Annotated[float, MustBeNegative()]):
 ...     return (a, b)
 
->>> func(10, -10)  # ✅ Correct
+>>> func(10, -10)  # Correct
 (10, -10)
 
->>> func(-10, -10)  # ❌ Wrong -10 is not positive and 10 is not negative
+>>> func(-10, -10)  # Wrong -10 is not positive and 10 is not negative
 Traceback (most recent call last):
 ...
 ValidationError: a:-10 must be > 0.0.
 
->>> func(0, -10)  # ❌ Wrong 0 is not positive
+>>> func(0, -10)  # Wrong 0 is not positive
 Traceback (most recent call last):
 ...
 ValidationError: a:0 must be > 0.0.
 
->>> func(20, 10)  # ❌ Wrong 10 is not negative
+>>> func(20, 10)  # Wrong 10 is not negative
 Traceback (most recent call last):
 ...
 ValidationError: b:10 must be < 0.0.
