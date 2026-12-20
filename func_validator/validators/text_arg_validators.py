@@ -3,8 +3,10 @@ from typing import Final, Literal, Optional
 
 from ._core import ErrorMsg, T, ValidationError, Validator
 
+_REGEX_VALUE_ERR_MSG = "${arg_name}:${arg_value} does not match or equal ${to}"
 
-def _generic_text_validator(
+
+def _regex_vald(
     arg_value: str,
     arg_name: str,
     /,
@@ -27,23 +29,20 @@ def _generic_text_validator(
         raise ValidationError(err_msg)
 
     if not regex_fn(regex_pattern, arg_value, flags):
-        err_msg = ErrorMsg(err_msg).transform(
-            arg_name=arg_name,
-            arg_value=arg_value,
-            to=regex_pattern,
-            **extra_err_msg_args,
-        )
+        err_msg = ErrorMsg(err_msg).transform(arg_name=arg_name,
+                                              arg_value=arg_value,
+                                              to=regex_pattern,
+                                              **extra_err_msg_args)
         raise ValidationError(err_msg)
 
 
-TEXT_VALIDATOR_DEFAULT_MSG = (
-    "${arg_name}:${arg_value} does not match or equal ${to}"
-)
-
-
 class MustMatchRegex(Validator):
+    """
+    Validator which checks if an argument's value matches the provided regular
+    expression.
+    """
 
-    DEFAULT_ERROR_MSG: Final[str] = TEXT_VALIDATOR_DEFAULT_MSG
+    DEFAULT_ERROR_MSG: Final[str] = _REGEX_VALUE_ERR_MSG
 
     def __init__(
         self,
@@ -55,33 +54,30 @@ class MustMatchRegex(Validator):
         err_msg: Optional[str] = None,
         extra_err_msg_args: Optional[dict] = None,
     ):
-        """Validates that the value matches the provided regular expression.
-
-        :param regex: The regular expression to validate.
-        :param match_type: The type of match to perform. Must be one of
-                           'match', 'fullmatch', or 'search'.
-        :param flags: Optional regex flags to modify the regex behavior.
-                      If `regex` is a compiled Pattern, flags are ignored.
-                      See `re` module for available flags.
-        :param err_msg: error message.
-
-        :raises ValueError: If the value does not match the regex pattern.
         """
-        super().__init__(
-            err_msg=err_msg,
-            extra_err_msg_args=extra_err_msg_args,
-        )
+        :param regex: The provided regular expression to match.
+        :param match_type: The type of match to perform. Must be one of
+                           'match', 'fullmatch', or 'search'. These are all
+                           functions provided by the `re` standard library.
+        :param flags: Optional regex flags to modify the regex behavior.
+                      See `re` module for available flags.
+        :param err_msg: Error message displayed by `ValidationError` exception.
+        :param extra_err_msg_args: Extra error message arguments interpolated
+                                   into `err_msg`. See
+                                   [custom validation](../customization/custom-validators.ipynb)
+                                   page for examples on how this works.
+        """
+        super().__init__(err_msg=err_msg,
+                         extra_err_msg_args=extra_err_msg_args)
         self.regex_pattern = regex
         self.flags = flags
         self.match_type = match_type
 
-    def __call__(self, arg_value: str, arg_name: str) -> None:
-        _generic_text_validator(
-            arg_value,
-            arg_name,
-            regex_pattern=self.regex_pattern,
-            flags=self.flags,
-            match_type=self.match_type,
-            err_msg=self.err_msg,
-            extra_err_msg_args=self.extra_err_msg_args,
-        )
+    def __call__(self, arg_value: str, arg_name: str, *args, **kw) -> None:
+        _regex_vald(arg_value,
+                    arg_name,
+                    regex_pattern=self.regex_pattern,
+                    flags=self.flags,
+                    match_type=self.match_type,
+                    err_msg=self.err_msg,
+                    extra_err_msg_args=self.extra_err_msg_args)
