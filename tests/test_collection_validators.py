@@ -3,9 +3,9 @@ from typing import Annotated
 import pytest
 
 from func_validator import (
-    MustBeEmpty,
+    must_be_empty,
+    must_be_non_empty,
     MustBeMemberOf,
-    MustBeNonEmpty,
     MustHaveLengthBetween,
     MustHaveLengthEqual,
     MustHaveLengthGreaterThan,
@@ -43,7 +43,7 @@ class TestCollectionValidator:
 
     def test_must_be_empty_validator(self):
         @validate_params
-        def fn(arg__1: Annotated[list, MustBeEmpty()]):
+        def fn(arg__1: Annotated[list, must_be_empty]):
             return arg__1
 
         assert fn([]) == []
@@ -53,7 +53,7 @@ class TestCollectionValidator:
 
     def test_must_be_non_empty_validator(self):
         @validate_params
-        def fn(arg__1: Annotated[list, MustBeNonEmpty()]):
+        def fn(arg__1: Annotated[list, must_be_non_empty]):
             return arg__1
 
         assert fn([1, 2]) == [1, 2]
@@ -116,7 +116,7 @@ class TestCollectionValidator:
         @validate_params
         def fn__1(
             arg__1: Annotated[
-                list, MustHaveLengthBetween(min_value=2, max_value=4)
+                list, MustHaveLengthBetween(min_len=2, max_len=4)
             ],
         ):
             return arg__1
@@ -136,10 +136,10 @@ class TestCollectionValidator:
             arg__1: Annotated[
                 list,
                 MustHaveLengthBetween(
-                    min_value=2,
-                    max_value=4,
-                    min_inclusive=False,
-                    max_inclusive=False,
+                    min_len=2,
+                    max_len=4,
+                    min_len_inclusive=False,
+                    max_len_inclusive=False,
                 ),
             ],
         ):
@@ -214,8 +214,8 @@ class TestCollectionValidator:
                 MustHaveValuesBetween(
                     min_value=2,
                     max_value=5,
-                    min_inclusive=False,
-                    max_inclusive=False,
+                    min_value_inclusive=False,
+                    max_value_inclusive=False,
                 ),
             ],
         ):

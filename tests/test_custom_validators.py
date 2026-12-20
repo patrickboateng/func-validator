@@ -9,7 +9,7 @@ def test_custom_validator():
     class MustBeEven(Validator):
         DEFAULT_ERROR_MSG: str = ""
 
-        def __call__(self, arg_value, arg_name: str):
+        def __call__(self, arg_value, arg_name: str, *args, **kw):
             if arg_value % 2 != 0:
                 raise ValidationError(f"{arg_name}:{arg_value} must be even")
 
