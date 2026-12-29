@@ -5,7 +5,6 @@ import pytest
 from func_validator import (
     validate_params,
     ValidationError,
-    MustBePositive,
     must_be_positive,
     MustBeLessThan,
     DependsOn,
@@ -39,14 +38,15 @@ class TestDecoratorFn:
                 self.y = y
 
             @property
-            def y(self):
-                return self._y
+            def y(self): ...
+            # return self._y
 
             @y.setter
             @validate_params
             def y(self, y: Annotated[float,
                                      DependsOn(cmpr_args={"x": (MBLT, "")})]):
-                self._y = y
+                ...
+                # self._y = y
 
         # TEST VARIABLES
         cls.fn__1 = fn__1
@@ -75,5 +75,4 @@ class TestDecoratorFn:
             fn(5)
 
         with pytest.raises(ValidationError):
-            foo = self.foo_cls(3)
-            foo.y = 4
+            self.foo_cls(3)

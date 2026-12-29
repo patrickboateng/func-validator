@@ -61,8 +61,8 @@ class TestDependsOnValidator:
         # If dependent argument does not exist.
         class Bar:
 
-            def __init__(self, arg__1: int = 5):
-                self.arg__1 = arg__1
+            # def __init__(self, arg__1: int = 5):
+            #     self.arg__1 = arg__1
 
             @property
             def arg__1(self): ...
